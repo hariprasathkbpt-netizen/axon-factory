@@ -1,0 +1,2012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AXON — AI Digital Manufacturing Platform</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ════════════════════════════════════════════
+   AXON DESIGN SYSTEM — Blue / Black / White
+════════════════════════════════════════════ */
+:root{
+  /* Backgrounds */
+  --bg:       #000000;
+  --bg-1:     #080e18;
+  --bg-2:     #0c1420;
+  --bg-3:     #101828;
+
+  /* Cards */
+  --card:     #0d1526;
+  --card-2:   #111d30;
+
+  /* Borders */
+  --border:   #1e2d45;
+  --border-2: #243651;
+
+  /* Blue Accent Palette */
+  --blue-100: #e8f4ff;
+  --blue-200: #b3d9ff;
+  --blue-400: #4da6ff;
+  --blue-500: #1a8fff;
+  --blue-600: #0070f3;
+  --blue-700: #005acc;
+
+  /* Primary accent */
+  --accent:   #1a8fff;
+  --accent-h: #4da6ff;
+  --accent-d: #005acc;
+
+  /* Status */
+  --green:    #00c48c;
+  --yellow:   #f59e0b;
+  --red:      #ef4444;
+  --green-bg: rgba(0,196,140,0.08);
+  --yellow-bg:rgba(245,158,11,0.08);
+  --red-bg:   rgba(239,68,68,0.08);
+
+  /* Text */
+  --text-primary:   #ffffff;
+  --text-secondary: #94a3b8;
+  --text-tertiary:  #4a5f7a;
+
+  /* Typography */
+  --font-body: 'Plus Jakarta Sans', sans-serif;
+  --font-head: 'Manrope', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+
+  /* Spacing */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+}
+
+/* ── RESET & BASE ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  background: var(--bg);
+  font-family: var(--font-body);
+  color: var(--text-primary);
+  overflow-x: hidden;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg-1); }
+::-webkit-scrollbar-thumb { background: var(--border-2); border-radius: 4px; }
+
+/* ── UTILITY ── */
+.mono { font-family: var(--font-mono); }
+.tag {
+  display: inline-flex; align-items: center;
+  font-size: 10px; font-weight: 700; letter-spacing: 1.2px;
+  text-transform: uppercase; padding: 3px 10px; border-radius: 20px;
+}
+.tag-blue   { background: rgba(26,143,255,0.12); color: var(--accent-h); border: 1px solid rgba(26,143,255,0.2); }
+.tag-green  { background: var(--green-bg);        color: var(--green);    border: 1px solid rgba(0,196,140,0.2); }
+.tag-yellow { background: var(--yellow-bg);       color: var(--yellow);   border: 1px solid rgba(245,158,11,0.2); }
+.tag-red    { background: var(--red-bg);          color: var(--red);      border: 1px solid rgba(239,68,68,0.2); }
+.tag-white  { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.7); border: 1px solid rgba(255,255,255,0.1); }
+
+.dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+.dot-g { background: var(--green); box-shadow: 0 0 6px var(--green); animation: pulse-dot 2s infinite; }
+.dot-y { background: var(--yellow); }
+.dot-r { background: var(--red); box-shadow: 0 0 6px var(--red); animation: pulse-dot 1s infinite; }
+@keyframes pulse-dot { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+.sbar  { height: 4px; background: rgba(255,255,255,0.05); border-radius: 2px; overflow: hidden; margin-top: 6px; }
+.sfill { height: 100%; border-radius: 2px; transition: width .8s ease, background .5s; }
+
+/* ── FADE IN ── */
+.fade-up { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .7s ease; }
+.fade-up.vis { opacity: 1; transform: none; }
+
+/* ════════════════════════════
+   NAVIGATION
+════════════════════════════ */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 500;
+  height: 72px; padding: 0 56px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: rgba(0,0,0,0.88);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(24px);
+}
+.nav-brand { display: flex; align-items: center; gap: 14px; }
+.nav-logo {
+  width: 40px; height: 40px;
+  background: var(--accent);
+  border-radius: var(--radius-md);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-head); font-size: 19px; font-weight: 800;
+  color: #fff; letter-spacing: -1px;
+  box-shadow: 0 0 20px rgba(26,143,255,0.35);
+}
+.nav-brand-text { display: flex; flex-direction: column; }
+.nav-name { font-family: var(--font-head); font-size: 19px; font-weight: 800; letter-spacing: 3px; color: #fff; line-height: 1; }
+.nav-sub  { font-size: 10px; color: var(--text-tertiary); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 2px; }
+.nav-links { display: flex; gap: 40px; }
+.nav-links a {
+  font-size: 13.5px; font-weight: 500; color: var(--text-secondary);
+  text-decoration: none; letter-spacing: 0.2px; cursor: pointer;
+  transition: color .2s;
+}
+.nav-links a:hover { color: #fff; }
+.nav-actions { display: flex; gap: 10px; align-items: center; }
+.btn-ghost {
+  background: transparent; border: 1px solid var(--border-2);
+  color: var(--text-secondary); padding: 8px 20px; border-radius: var(--radius-md);
+  font-size: 13px; font-weight: 500; cursor: pointer; font-family: var(--font-body);
+  transition: all .2s;
+}
+.btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+.btn-primary {
+  background: var(--accent); color: #fff;
+  padding: 9px 22px; border-radius: var(--radius-md);
+  font-size: 13px; font-weight: 700; border: none;
+  cursor: pointer; font-family: var(--font-body); letter-spacing: 0.3px;
+  transition: all .2s;
+}
+.btn-primary:hover { background: var(--accent-h); box-shadow: 0 4px 20px rgba(26,143,255,0.4); transform: translateY(-1px); }
+
+/* ════════════════════════════
+   HERO
+════════════════════════════ */
+.hero {
+  min-height: 100vh; padding: 140px 56px 80px;
+  display: flex; flex-direction: column;
+  align-items: center; text-align: center;
+  position: relative; overflow: hidden;
+}
+.hero-grid-bg {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(26,143,255,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(26,143,255,0.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+.hero-glow-top {
+  position: absolute; top: -100px; left: 50%; transform: translateX(-50%);
+  width: 700px; height: 500px;
+  background: radial-gradient(ellipse, rgba(26,143,255,0.12) 0%, transparent 65%);
+  pointer-events: none;
+}
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: rgba(26,143,255,0.08);
+  border: 1px solid rgba(26,143,255,0.22);
+  border-radius: 100px; padding: 7px 20px;
+  font-size: 11px; font-weight: 700; color: var(--accent-h);
+  letter-spacing: 2px; text-transform: uppercase;
+  margin-bottom: 36px; position: relative; z-index: 1;
+}
+.eyebrow-dot {
+  width: 6px; height: 6px; background: var(--accent);
+  border-radius: 50%; animation: pulse-dot 2s infinite;
+}
+.hero h1 {
+  font-family: var(--font-head);
+  font-size: clamp(40px, 6vw, 74px);
+  font-weight: 800; line-height: 1.08;
+  letter-spacing: -2.5px; margin-bottom: 28px;
+  position: relative; z-index: 1;
+  color: #fff;
+}
+.hero h1 .hl {
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-h) 60%, #a0d4ff 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero-lead {
+  font-size: clamp(15px, 2vw, 18px);
+  color: var(--text-secondary);
+  max-width: 620px; line-height: 1.72;
+  margin-bottom: 48px;
+  position: relative; z-index: 1;
+  font-weight: 400;
+}
+.hero-ctas {
+  display: flex; gap: 14px; justify-content: center;
+  flex-wrap: wrap; position: relative; z-index: 1; margin-bottom: 80px;
+}
+.btn-cta-primary {
+  background: var(--accent); color: #fff;
+  padding: 15px 36px; border-radius: var(--radius-md);
+  font-size: 15px; font-weight: 700; border: none; cursor: pointer;
+  font-family: var(--font-body); letter-spacing: 0.3px;
+  display: inline-flex; align-items: center; gap: 10px;
+  transition: all .25s;
+}
+.btn-cta-primary:hover { background: var(--accent-h); transform: translateY(-2px); box-shadow: 0 12px 32px rgba(26,143,255,0.4); }
+.btn-cta-ghost {
+  background: transparent; border: 1px solid rgba(255,255,255,0.15);
+  color: rgba(255,255,255,0.85); padding: 15px 32px;
+  border-radius: var(--radius-md); font-size: 15px; font-weight: 500;
+  cursor: pointer; font-family: var(--font-body); transition: all .2s;
+}
+.btn-cta-ghost:hover { border-color: var(--accent-h); color: var(--accent-h); }
+
+/* Hero browser mockup */
+.hero-mockup {
+  position: relative; z-index: 1;
+  width: 100%; max-width: 1080px;
+}
+.browser-shell {
+  background: var(--card);
+  border: 1px solid var(--border-2);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  box-shadow: 0 40px 80px rgba(0,0,0,0.8), 0 0 0 1px rgba(26,143,255,0.07), inset 0 1px 0 rgba(255,255,255,0.04);
+}
+.browser-bar {
+  background: var(--card-2); border-bottom: 1px solid var(--border);
+  padding: 13px 20px; display: flex; align-items: center; gap: 14px;
+}
+.b-dots { display: flex; gap: 7px; }
+.b-dot { width: 11px; height: 11px; border-radius: 50%; }
+.b-d1{background:#ff5f57;} .b-d2{background:#febc2e;} .b-d3{background:#28c840;}
+.b-url {
+  flex: 1; background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border); border-radius: 6px;
+  padding: 5px 16px; font-family: var(--font-mono);
+  font-size: 11px; color: var(--text-tertiary);
+  display: flex; align-items: center; gap: 8px;
+  max-width: 380px; margin: 0 auto;
+}
+.b-live {
+  display: flex; align-items: center; gap: 7px;
+  font-size: 10px; color: var(--green); font-weight: 700;
+  letter-spacing: 1.5px; font-family: var(--font-mono);
+}
+.mini-dash { padding: 18px; background: var(--bg-2); }
+.mini-kpis { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; margin-bottom: 14px; }
+.mini-kpi {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius-md); padding: 14px;
+}
+.mini-kpi-label { font-size: 9px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-tertiary); margin-bottom: 8px; }
+.mini-kpi-val { font-family: var(--font-head); font-size: 20px; font-weight: 800; }
+
+/* ════════════════════════════
+   STATS BAR
+════════════════════════════ */
+.stats-bar {
+  background: var(--bg-1);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 52px 56px;
+}
+.stats-inner {
+  max-width: 1200px; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(5,1fr); gap: 0;
+}
+.stat-col { text-align: center; padding: 0 20px; border-right: 1px solid var(--border); }
+.stat-col:last-child { border-right: none; }
+.stat-number { font-family: var(--font-head); font-size: 44px; font-weight: 800; color: var(--accent); line-height: 1; }
+.stat-label  { font-size: 12px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1.2px; margin-top: 10px; }
+.stat-desc   { font-size: 11.5px; color: var(--text-tertiary); margin-top: 5px; }
+
+/* ════════════════════════════
+   SECTIONS COMMON
+════════════════════════════ */
+section { padding: 100px 56px; position: relative; }
+.sec-inner { max-width: 1200px; margin: 0 auto; }
+.sec-kicker {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 11px; font-weight: 700; letter-spacing: 2.5px;
+  text-transform: uppercase; color: var(--accent); margin-bottom: 18px;
+}
+.sec-kicker::before { content: ''; width: 28px; height: 1.5px; background: var(--accent); border-radius: 2px; }
+.sec-h2 {
+  font-family: var(--font-head); font-size: clamp(32px, 4vw, 48px);
+  font-weight: 800; letter-spacing: -1.5px; line-height: 1.12;
+  color: #fff; margin-bottom: 18px;
+}
+.sec-h2 .hl {
+  background: linear-gradient(135deg, var(--accent), var(--accent-h));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.sec-lead {
+  font-size: 17px; color: var(--text-secondary);
+  max-width: 560px; line-height: 1.72; margin-bottom: 60px;
+  font-weight: 400;
+}
+
+/* ════════════════════════════
+   FEATURES
+════════════════════════════ */
+.features-section { background: var(--bg-1); }
+.features-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 1.5px; background: var(--border);
+  border: 1px solid var(--border); border-radius: var(--radius-xl);
+  overflow: hidden;
+}
+.feat-card {
+  background: var(--card); padding: 38px;
+  transition: background .2s;
+}
+.feat-card:hover { background: var(--card-2); }
+.feat-icon {
+  width: 52px; height: 52px; border-radius: var(--radius-lg);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 21px; margin-bottom: 22px;
+}
+.fi-blue   { background: rgba(26,143,255,0.1);  color: var(--accent-h); }
+.fi-white  { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.8); }
+.fi-green  { background: rgba(0,196,140,0.1);   color: var(--green); }
+.fi-yellow { background: rgba(245,158,11,0.1);  color: var(--yellow); }
+.fi-red    { background: rgba(239,68,68,0.1);   color: var(--red); }
+.feat-name { font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 12px; letter-spacing: -0.2px; }
+.feat-desc { font-size: 13.5px; color: var(--text-secondary); line-height: 1.68; }
+.feat-badge {
+  display: inline-flex; margin-top: 18px;
+  font-size: 10px; font-weight: 700; letter-spacing: 1px;
+  padding: 3px 12px; border-radius: 20px;
+}
+
+/* ════════════════════════════
+   LIVE DEMO
+════════════════════════════ */
+.demo-section { background: var(--bg); }
+.demo-frame {
+  border: 1px solid var(--border-2); border-radius: var(--radius-xl);
+  overflow: hidden; background: var(--card);
+  box-shadow: 0 32px 80px rgba(0,0,0,0.6);
+}
+.demo-header {
+  background: var(--card-2); border-bottom: 1px solid var(--border);
+  padding: 16px 24px; display: flex; align-items: center;
+  justify-content: space-between; flex-wrap: wrap; gap: 12px;
+}
+.demo-brand { display: flex; align-items: center; gap: 10px; }
+.demo-logo {
+  width: 34px; height: 34px; background: var(--accent);
+  border-radius: 8px; display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-head); font-size: 15px; font-weight: 800; color: #fff;
+}
+.demo-brand-label { font-family: var(--font-head); font-size: 15px; font-weight: 800; letter-spacing: 2.5px; color: #fff; }
+.demo-brand-sub { font-size: 9px; color: var(--text-tertiary); letter-spacing: 1px; text-transform: uppercase; margin-top: 1px; }
+.live-badge {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: var(--green-bg); border: 1px solid rgba(0,196,140,0.2);
+  border-radius: 20px; padding: 5px 14px;
+  font-size: 10px; font-weight: 700; color: var(--green); letter-spacing: 1.5px;
+  font-family: var(--font-mono);
+}
+.demo-tabs { display: flex; gap: 4px; }
+.dtab {
+  background: transparent; border: 1px solid var(--border);
+  color: var(--text-secondary); padding: 8px 18px; border-radius: var(--radius-md);
+  font-size: 12px; font-weight: 600; cursor: pointer;
+  font-family: var(--font-body); transition: all .18s; letter-spacing: 0.2px;
+}
+.dtab:hover { border-color: var(--accent); color: var(--accent); }
+.dtab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.demo-body { padding: 22px; }
+
+/* KPI grid */
+.kpi-row { display: grid; grid-template-columns: repeat(6,1fr); gap: 12px; margin-bottom: 20px; }
+.kpi-card {
+  background: var(--card-2); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 16px; position: relative; overflow: hidden;
+}
+.kpi-card::after {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+}
+.kpi-b1::after { background: var(--accent); }
+.kpi-b2::after { background: var(--green); }
+.kpi-b3::after { background: #7b93c4; }
+.kpi-b4::after { background: var(--yellow); }
+.kpi-b5::after { background: var(--red); }
+.kpi-b6::after { background: var(--green); }
+.kpi-lbl { font-size: 9px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-tertiary); margin-bottom: 10px; }
+.kpi-val { font-family: var(--font-head); font-size: 21px; font-weight: 800; color: #fff; line-height: 1; }
+.kpi-sub { font-size: 10.5px; color: var(--text-tertiary); margin-top: 7px; }
+
+/* Charts row */
+.charts-row { display: grid; grid-template-columns: 1fr 1fr 290px; gap: 16px; margin-bottom: 20px; }
+.chart-panel {
+  background: var(--card-2); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 18px;
+  cursor: pointer; transition: border-color .2s; position: relative;
+}
+.chart-panel:hover { border-color: var(--accent); }
+.chart-panel:hover .expand-hint { opacity: 1; }
+.expand-hint {
+  position: absolute; bottom: 10px; right: 12px;
+  font-size: 9px; color: var(--text-tertiary);
+  background: rgba(0,0,0,0.7); padding: 3px 10px; border-radius: 10px;
+  opacity: 0; transition: opacity .2s; pointer-events: none;
+  font-family: var(--font-mono);
+}
+.chart-lbl { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--text-tertiary); margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+
+/* RCA Panel */
+.rca-wrap {
+  background: var(--card-2); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 18px;
+  display: flex; flex-direction: column; gap: 11px;
+}
+.rca-block {
+  border-radius: var(--radius-md); padding: 12px; border: 1px solid;
+}
+.rca-normal { background: rgba(26,143,255,0.04); border-color: rgba(26,143,255,0.15); }
+.rca-warn   { background: rgba(245,158,11,0.05);  border-color: rgba(245,158,11,0.2); }
+.rca-crit   { background: rgba(239,68,68,0.05);   border-color: rgba(239,68,68,0.2); }
+.rca-ok     { background: rgba(0,196,140,0.05);   border-color: rgba(0,196,140,0.18); }
+.rca-lbl { font-size: 9px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-tertiary); margin-bottom: 7px; }
+.rca-main { font-size: 11.5px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.sensor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; border-top: 1px solid var(--border); padding-top: 12px; }
+.sens-lbl { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--text-tertiary); }
+.sens-val  { font-family: var(--font-mono); font-size: 14px; font-weight: 600; margin-top: 3px; }
+
+/* Machine table */
+.machine-panel {
+  background: var(--card-2); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 18px; margin-bottom: 20px;
+}
+.mhead { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr 1fr; gap: 12px; padding: 4px 14px; margin-bottom: 8px; }
+.mh { font-size: 9px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-tertiary); }
+.mrow {
+  display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr 1fr;
+  gap: 12px; align-items: center; padding: 12px 14px;
+  border-radius: var(--radius-md); border: 1px solid var(--border);
+  background: var(--card); margin-bottom: 8px; transition: border-color .2s;
+}
+.mrow:hover { border-color: rgba(26,143,255,0.3); }
+.mrow:last-child { margin-bottom: 0; }
+.sbadge {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 10px; font-weight: 700; padding: 4px 10px; border-radius: 20px; letter-spacing: 0.5px;
+}
+.sb-run  { background: var(--green-bg);  color: var(--green); }
+.sb-warn { background: var(--yellow-bg); color: var(--yellow); }
+.sb-dn   { background: var(--red-bg);    color: var(--red); }
+
+/* Bottom row */
+.bottom-row { display: grid; grid-template-columns: 1fr 285px; gap: 16px; }
+.alerts-panel {
+  background: var(--card-2); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 18px;
+}
+.alert-row {
+  display: flex; align-items: flex-start; gap: 11px;
+  padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.alert-row:last-child { border-bottom: none; padding-bottom: 0; }
+.alert-icon {
+  width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 11px;
+}
+.ai-crit  { background: var(--red-bg);    color: var(--red); }
+.ai-warn  { background: var(--yellow-bg); color: var(--yellow); }
+.ai-info  { background: rgba(26,143,255,0.1); color: var(--accent-h); }
+.alert-text { flex: 1; font-size: 12px; color: var(--text-secondary); line-height: 1.55; }
+.alert-text strong { color: var(--text-primary); font-weight: 600; }
+.alert-time { font-family: var(--font-mono); font-size: 10px; color: var(--text-tertiary); white-space: nowrap; }
+
+/* Shift panel */
+.shift-panel {
+  background: var(--card-2); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 18px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.shift-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.shift-card {
+  background: var(--card); border-radius: var(--radius-md);
+  padding: 12px; text-align: center;
+}
+.shift-num { font-family: var(--font-head); font-size: 19px; font-weight: 800; margin-top: 6px; }
+.profit-box {
+  background: var(--green-bg); border: 1px solid rgba(0,196,140,0.18);
+  border-radius: var(--radius-md); padding: 14px;
+}
+.profit-num { font-family: var(--font-head); font-size: 24px; font-weight: 800; color: var(--green); margin-top: 4px; }
+.btn-export {
+  background: rgba(26,143,255,0.08); border: 1px solid rgba(26,143,255,0.2);
+  color: var(--accent-h); border-radius: var(--radius-md);
+  padding: 10px; font-size: 12px; font-weight: 700;
+  cursor: pointer; font-family: var(--font-body); width: 100%;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  letter-spacing: 0.5px; transition: all .2s;
+}
+.btn-export:hover { background: rgba(26,143,255,0.14); }
+
+/* ════════════════════════════
+   HOW IT WORKS
+════════════════════════════ */
+.how-section { background: var(--bg-1); }
+.steps-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 0; position: relative; max-width: 1100px; }
+.steps-grid::before {
+  content: ''; position: absolute; top: 43px; left: calc(12.5% + 10px); right: calc(12.5% + 10px);
+  height: 1px; background: linear-gradient(90deg, transparent, var(--accent), transparent);
+}
+.step { text-align: center; padding: 0 24px; }
+.step-num {
+  width: 86px; height: 86px; border-radius: 50%;
+  background: var(--card); border: 1px solid var(--border-2);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-head); font-size: 30px; font-weight: 800;
+  color: var(--accent); margin: 0 auto 24px; position: relative; z-index: 1;
+  transition: all .3s;
+}
+.step:hover .step-num { border-color: var(--accent); box-shadow: 0 0 24px rgba(26,143,255,0.2); }
+.step-title { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 10px; letter-spacing: -0.2px; }
+.step-desc  { font-size: 13px; color: var(--text-secondary); line-height: 1.68; }
+
+/* ════════════════════════════
+   INTEGRATIONS
+════════════════════════════ */
+.integ-section { background: var(--bg); }
+.integ-grid { display: flex; flex-wrap: wrap; gap: 10px; max-width: 900px; }
+.integ-pill {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 12px 20px;
+  font-size: 13px; font-weight: 600; color: var(--text-secondary);
+  transition: all .2s; cursor: default;
+}
+.integ-pill:hover { border-color: var(--accent); color: #fff; }
+.integ-ic {
+  width: 28px; height: 28px; border-radius: 7px;
+  display: flex; align-items: center; justify-content: center; font-size: 13px;
+}
+
+/* ════════════════════════════
+   TESTIMONIALS
+════════════════════════════ */
+.testi-section { background: var(--bg-1); }
+.testi-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 18px; }
+.testi-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius-xl); padding: 32px; transition: border-color .3s;
+}
+.testi-card:hover { border-color: rgba(26,143,255,0.25); }
+.stars { color: #f59e0b; font-size: 13px; margin-bottom: 18px; letter-spacing: 3px; }
+.testi-quote {
+  font-size: 14px; color: var(--text-secondary);
+  line-height: 1.75; margin-bottom: 24px; font-style: italic;
+}
+.testi-author { display: flex; align-items: center; gap: 13px; }
+.testi-ava {
+  width: 42px; height: 42px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 13px; flex-shrink: 0;
+}
+.testi-name { font-size: 13px; font-weight: 700; color: #fff; }
+.testi-role { font-size: 11px; color: var(--text-tertiary); margin-top: 2px; }
+
+/* ════════════════════════════
+   LEADERSHIP / CEO SECTION
+════════════════════════════ */
+.leadership-section { background: var(--bg); }
+.leadership-inner { max-width: 1100px; margin: 0 auto; }
+.ceo-card {
+  display: grid; grid-template-columns: 340px 1fr;
+  gap: 0; background: var(--card);
+  border: 1px solid var(--border-2); border-radius: var(--radius-xl);
+  overflow: hidden;
+}
+.ceo-photo-col {
+  background: var(--bg-2);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; padding: 52px 40px; position: relative;
+}
+.ceo-photo-col::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0;
+  height: 3px; background: linear-gradient(90deg, var(--accent-d), var(--accent), var(--accent-h));
+}
+.ceo-avatar-ring {
+  width: 180px; height: 180px; border-radius: 50%;
+  border: 2px solid var(--border-2); padding: 4px;
+  background: var(--card); position: relative; margin-bottom: 28px;
+}
+.ceo-avatar-ring::before {
+  content: ''; position: absolute; inset: -6px; border-radius: 50%;
+  border: 1px solid rgba(26,143,255,0.2);
+  animation: ceo-ring 4s linear infinite;
+}
+.ceo-avatar-ring::after {
+  content: ''; position: absolute; inset: -12px; border-radius: 50%;
+  border: 1px solid rgba(26,143,255,0.08);
+}
+@keyframes ceo-ring { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.ceo-avatar-inner {
+  width: 100%; height: 100%; border-radius: 50%;
+  background: linear-gradient(145deg, var(--bg-3) 0%, var(--card-2) 100%);
+  border: 1px solid var(--border-2);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-head); font-size: 56px; font-weight: 800;
+  color: var(--accent); letter-spacing: -2px; overflow: hidden;
+}
+.ceo-avatar-inner img {
+  width: 100%; height: 100%; object-fit: cover; border-radius: 50%;
+  display: none; /* Show if photo is added */
+}
+.ceo-name-col { font-family: var(--font-head); font-size: 22px; font-weight: 800; color: #fff; text-align: center; margin-bottom: 6px; letter-spacing: -0.5px; }
+.ceo-role-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(26,143,255,0.1); border: 1px solid rgba(26,143,255,0.22);
+  border-radius: 20px; padding: 6px 16px;
+  font-size: 11px; font-weight: 700; color: var(--accent-h); letter-spacing: 1px;
+}
+.ceo-info-col { padding: 52px 52px; display: flex; flex-direction: column; justify-content: center; }
+.ceo-title { font-family: var(--font-head); font-size: 13px; font-weight: 700; color: var(--accent); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 6px; }
+.ceo-full-name { font-family: var(--font-head); font-size: 36px; font-weight: 800; color: #fff; letter-spacing: -1px; margin-bottom: 8px; line-height: 1.1; }
+.ceo-credentials { display: flex; flex-direction: column; gap: 6px; margin-bottom: 28px; }
+.ceo-cred {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-size: 13px; color: var(--text-secondary); font-weight: 500;
+}
+.ceo-cred i { color: var(--accent); font-size: 13px; width: 18px; }
+.ceo-bio {
+  font-size: 14.5px; color: var(--text-secondary);
+  line-height: 1.78; margin-bottom: 32px;
+  border-left: 2px solid var(--accent); padding-left: 20px;
+}
+.ceo-stats { display: flex; gap: 32px; margin-bottom: 32px; }
+.ceo-stat-num { font-family: var(--font-head); font-size: 28px; font-weight: 800; color: var(--accent); }
+.ceo-stat-lbl { font-size: 11px; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+.ceo-social { display: flex; gap: 10px; }
+.social-btn {
+  width: 38px; height: 38px; border-radius: 9px;
+  border: 1px solid var(--border-2); background: transparent;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; color: var(--text-secondary); cursor: pointer;
+  transition: all .2s;
+}
+.social-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(26,143,255,0.08); }
+.ceo-divider { height: 1px; background: var(--border); margin: 28px 0; }
+.exp-blocks { display: grid; grid-template-columns: repeat(2,1fr); gap: 12px; }
+.exp-block {
+  background: var(--bg-2); border: 1px solid var(--border);
+  border-radius: var(--radius-md); padding: 16px;
+}
+.exp-block-label { font-size: 9px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-tertiary); margin-bottom: 6px; }
+.exp-block-val   { font-size: 13px; font-weight: 600; color: #fff; }
+.exp-block-sub   { font-size: 11px; color: var(--text-tertiary); margin-top: 2px; }
+
+/* ════════════════════════════
+   CTA
+════════════════════════════ */
+.cta-section {
+  background: var(--bg-1); text-align: center;
+  padding: 120px 56px; position: relative; overflow: hidden;
+}
+.cta-glow {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  width: 600px; height: 300px;
+  background: radial-gradient(ellipse, rgba(26,143,255,0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+.cta-section h2 {
+  font-family: var(--font-head); font-size: clamp(32px,5vw,56px);
+  font-weight: 800; letter-spacing: -2px; color: #fff;
+  margin-bottom: 18px; position: relative;
+}
+.cta-section p { font-size: 17px; color: var(--text-secondary); margin-bottom: 44px; position: relative; }
+.cta-btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; position: relative; }
+
+/* ════════════════════════════
+   FOOTER
+════════════════════════════ */
+.footer-main {
+  background: var(--bg-2); border-top: 1px solid var(--border);
+  padding: 64px 56px 48px;
+  display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 48px;
+  max-width: 100%;
+}
+.footer-brand-name { font-family: var(--font-head); font-size: 22px; font-weight: 800; letter-spacing: 3px; color: #fff; margin-bottom: 10px; }
+.footer-tagline { font-size: 13px; color: var(--text-tertiary); line-height: 1.65; max-width: 260px; margin-bottom: 24px; }
+.footer-col-head { font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 18px; }
+.footer-links { display: flex; flex-direction: column; gap: 11px; }
+.footer-links a { font-size: 13.5px; color: var(--text-tertiary); text-decoration: none; transition: color .2s; }
+.footer-links a:hover { color: #fff; }
+.footer-bottom {
+  background: var(--bg-2); border-top: 1px solid var(--border);
+  padding: 20px 56px; display: flex; justify-content: space-between;
+  align-items: center; font-size: 12px; color: var(--text-tertiary);
+}
+.footer-bottom-links { display: flex; gap: 24px; }
+.footer-bottom-links a { color: var(--text-tertiary); text-decoration: none; transition: color .2s; }
+.footer-bottom-links a:hover { color: #fff; }
+
+/* ════════════════════════════
+   MODAL
+════════════════════════════ */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.88);
+  z-index: 999; display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity .25s;
+  backdrop-filter: blur(6px);
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal-box {
+  background: var(--card); border: 1px solid var(--border-2);
+  border-radius: var(--radius-xl); padding: 28px;
+  width: min(860px, 95vw); max-height: 90vh; overflow: auto;
+  transform: scale(.94); transition: transform .25s;
+  box-shadow: 0 40px 100px rgba(0,0,0,0.9);
+}
+.modal-overlay.open .modal-box { transform: scale(1); }
+.modal-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 22px; }
+.modal-title { font-family: var(--font-head); font-size: 17px; font-weight: 800; color: #fff; }
+.modal-sub   { font-size: 11px; color: var(--text-tertiary); margin-top: 4px; letter-spacing: 0.5px; }
+.close-btn {
+  background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+  color: var(--text-secondary); border-radius: var(--radius-md);
+  padding: 7px 16px; cursor: pointer; font-size: 11px; font-family: var(--font-body);
+  display: flex; align-items: center; gap: 6px; transition: all .2s;
+}
+.close-btn:hover { color: #fff; border-color: var(--border-2); }
+.modal-stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-top: 22px; }
+.mstat { background: var(--card-2); border-radius: var(--radius-md); padding: 16px; text-align: center; }
+.mstat-num { font-family: var(--font-head); font-size: 22px; font-weight: 800; margin-top: 8px; }
+
+/* ════════════════════════════
+   RESPONSIVE
+════════════════════════════ */
+@media(max-width:1100px){
+  .kpi-row { grid-template-columns: repeat(3,1fr); }
+  .charts-row { grid-template-columns: 1fr; }
+  .charts-row .rca-wrap { display: none; }
+  .ceo-card { grid-template-columns: 1fr; }
+  .ceo-photo-col { padding: 40px; border-right: none; border-bottom: 1px solid var(--border); }
+  .footer-main { grid-template-columns: 1fr 1fr; gap: 32px; }
+  .features-grid { grid-template-columns: 1fr 1fr; }
+  .testi-grid { grid-template-columns: 1fr; }
+}
+@media(max-width:768px){
+  nav { padding: 0 20px; }
+  .nav-links, .btn-ghost { display: none; }
+  section { padding: 64px 20px; }
+  .hero { padding: 110px 20px 60px; }
+  .hero-mockup { display: none; }
+  .stats-inner { grid-template-columns: 1fr 1fr; }
+  .stat-col { border-right: none; border-bottom: 1px solid var(--border); padding: 20px; }
+  .kpi-row { grid-template-columns: 1fr 1fr; }
+  .bottom-row { grid-template-columns: 1fr; }
+  .steps-grid { grid-template-columns: 1fr 1fr; }
+  .footer-main { grid-template-columns: 1fr; padding: 40px 20px; }
+  .footer-bottom { flex-direction: column; gap: 12px; padding: 20px; text-align: center; }
+  .exp-blocks { grid-template-columns: 1fr; }
+  .ceo-stats { flex-wrap: wrap; gap: 20px; }
+  .ceo-info-col { padding: 32px 24px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════
+     NAVIGATION
+════════════════════════════════════════════ -->
+<nav>
+  <div class="nav-brand">
+    <div class="nav-logo">A</div>
+    <div class="nav-brand-text">
+      <div class="nav-name">AXON</div>
+      <div class="nav-sub">AI Manufacturing Intelligence</div>
+    </div>
+  </div>
+  <div class="nav-links">
+    <a onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})">Platform</a>
+    <a onclick="document.getElementById('demo').scrollIntoView({behavior:'smooth'})">Live Demo</a>
+    <a onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">How It Works</a>
+    <a onclick="document.getElementById('integrations').scrollIntoView({behavior:'smooth'})">Integrations</a>
+    <a onclick="document.getElementById('leadership').scrollIntoView({behavior:'smooth'})">Leadership</a>
+  </div>
+  <div class="nav-actions">
+    <button class="btn-ghost">Sign In</button>
+    <button class="btn-primary" onclick="document.getElementById('demo').scrollIntoView({behavior:'smooth'})">▶ Live Demo</button>
+  </div>
+</nav>
+
+<!-- ════════════════════════════════════════════
+     HERO
+════════════════════════════════════════════ -->
+<section class="hero" id="home">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-glow-top"></div>
+  <div class="hero-eyebrow">
+    <span class="eyebrow-dot"></span>
+    AI-POWERED MANUFACTURING INTELLIGENCE PLATFORM
+  </div>
+  <h1>
+    The <span class="hl">Intelligent</span> Backbone<br>
+    of Modern Factories
+  </h1>
+  <p class="hero-lead">
+    AXON connects your entire manufacturing operation — machines, people, and processes — into one unified AI intelligence platform. Predict failures, maximize output, and eliminate waste before it happens.
+  </p>
+  <div class="hero-ctas">
+    <button class="btn-cta-primary" onclick="document.getElementById('demo').scrollIntoView({behavior:'smooth'})">
+      <i class="fas fa-play-circle"></i> Launch Live Demo
+    </button>
+    <button class="btn-cta-ghost" onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})">
+      Explore Platform &nbsp;→
+    </button>
+  </div>
+
+  <!-- Browser Mockup -->
+  <div class="hero-mockup">
+    <div class="browser-shell">
+      <div class="browser-bar">
+        <div class="b-dots">
+          <div class="b-dot b-d1"></div>
+          <div class="b-dot b-d2"></div>
+          <div class="b-dot b-d3"></div>
+        </div>
+        <div class="b-url">
+          <i class="fas fa-lock" style="color:var(--green);font-size:9px;"></i>
+          app.axon.ai/dashboard
+        </div>
+        <div class="b-live">
+          <div class="dot dot-g"></div> LIVE
+        </div>
+      </div>
+      <div class="mini-dash">
+        <div class="mini-kpis">
+          <div class="mini-kpi" style="border-top:2px solid var(--accent);">
+            <div class="mini-kpi-label">OEE</div>
+            <div class="mini-kpi-val" id="h-oee" style="color:var(--accent);">87.6%</div>
+          </div>
+          <div class="mini-kpi" style="border-top:2px solid var(--green);">
+            <div class="mini-kpi-label">Units Today</div>
+            <div class="mini-kpi-val" id="h-units">12,842</div>
+          </div>
+          <div class="mini-kpi" style="border-top:2px solid var(--yellow);">
+            <div class="mini-kpi-label">AI Alerts</div>
+            <div class="mini-kpi-val" id="h-alerts">2 <span style="font-size:11px;color:var(--yellow);">⚠</span></div>
+          </div>
+          <div class="mini-kpi" style="border-top:2px solid var(--green);">
+            <div class="mini-kpi-label">Shift Profit</div>
+            <div class="mini-kpi-val" style="color:var(--green);">₹2.14L</div>
+          </div>
+        </div>
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius-md);padding:14px;height:120px;">
+          <canvas id="heroChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════
+     STATS BAR
+════════════════════════════════════════════ -->
+<div class="stats-bar">
+  <div class="stats-inner">
+    <div class="stat-col fade-up">
+      <div class="stat-number">40%</div>
+      <div class="stat-label">Downtime Reduced</div>
+      <div class="stat-desc">avg across all deployments</div>
+    </div>
+    <div class="stat-col fade-up">
+      <div class="stat-number">99.7%</div>
+      <div class="stat-label">Platform Uptime</div>
+      <div class="stat-desc">enterprise SLA guaranteed</div>
+    </div>
+    <div class="stat-col fade-up">
+      <div class="stat-number">&lt;50ms</div>
+      <div class="stat-label">Real-time Latency</div>
+      <div class="stat-desc">edge-to-cloud processing</div>
+    </div>
+    <div class="stat-col fade-up">
+      <div class="stat-number">200+</div>
+      <div class="stat-label">Machine Protocols</div>
+      <div class="stat-desc">OPC-UA, MQTT, Modbus & more</div>
+    </div>
+    <div class="stat-col fade-up">
+      <div class="stat-number">35%</div>
+      <div class="stat-label">OEE Improvement</div>
+      <div class="stat-desc">within 90 days of deployment</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     FEATURES
+════════════════════════════════════════════ -->
+<section id="features" class="features-section">
+  <div class="sec-inner">
+    <div class="sec-kicker">Platform Capabilities</div>
+    <div class="sec-h2">Everything your factory needs<br>to operate <span class="hl">smarter</span></div>
+    <div class="sec-lead">AXON unifies real-time machine data, AI predictions, and operational intelligence into one platform built for the factory floor.</div>
+    <div class="features-grid fade-up">
+      <div class="feat-card">
+        <div class="feat-icon fi-blue"><i class="fas fa-satellite-dish"></i></div>
+        <div class="feat-name">Real-Time Machine Monitoring</div>
+        <div class="feat-desc">Live telemetry from every CNC, VMC, grinder, and robot. Sub-50ms latency with edge AI processing — no cloud dependency for critical alerts.</div>
+        <div class="feat-badge tag tag-blue">CORE MODULE</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon fi-white"><i class="fas fa-brain"></i></div>
+        <div class="feat-name">Predictive Maintenance AI</div>
+        <div class="feat-desc">72-hour failure forecasting using vibration, thermal, and load pattern analysis. Stop reactive maintenance — replace parts before they fail.</div>
+        <div class="feat-badge tag tag-white">AI-POWERED</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon fi-green"><i class="fas fa-chart-line"></i></div>
+        <div class="feat-name">Production Intelligence</div>
+        <div class="feat-desc">Deep analytics on throughput, cycle time, quality rates, and shift targets. From plant-level dashboards down to individual machine seconds.</div>
+        <div class="feat-badge tag tag-green">ANALYTICS</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon fi-yellow"><i class="fas fa-triangle-exclamation"></i></div>
+        <div class="feat-name">Anomaly Detection Engine</div>
+        <div class="feat-desc">Multi-variate AI monitors hundreds of process parameters simultaneously. Flags deviations with root-cause analysis before they cause defects or shutdowns.</div>
+        <div class="feat-badge tag tag-yellow">AI ENGINE</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon fi-blue"><i class="fas fa-plug"></i></div>
+        <div class="feat-name">ERP / MES Integration</div>
+        <div class="feat-desc">Native connectors for SAP, Oracle, Siemens SINUMERIK, Fanuc, and Mitsubishi. Your shop floor and business systems finally speak the same language.</div>
+        <div class="feat-badge tag tag-blue">CONNECT</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon fi-white"><i class="fas fa-shield-halved"></i></div>
+        <div class="feat-name">Enterprise Security</div>
+        <div class="feat-desc">ISO 27001 certified. On-premise, private cloud, or hybrid deployment. Air-gapped environments supported. Your production IP stays yours — always.</div>
+        <div class="feat-badge tag tag-white">SECURE</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════
+     LIVE DEMO
+════════════════════════════════════════════ -->
+<section id="demo" class="demo-section">
+  <div class="sec-inner" style="max-width:1400px;">
+    <div class="sec-kicker">Interactive Demo</div>
+    <div class="sec-h2">See AXON in action —<br><span class="hl">live simulation</span></div>
+    <div class="sec-lead">Real manufacturing data, live AI analysis. Every metric updates automatically every 3 seconds.</div>
+
+    <div class="demo-frame fade-up">
+      <!-- HEADER -->
+      <div class="demo-header">
+        <div class="demo-brand">
+          <div class="demo-logo">A</div>
+          <div>
+            <div class="demo-brand-label">AXON</div>
+            <div class="demo-brand-sub">Plant Floor A &nbsp;·&nbsp; <span id="demo-clock">--:--:--</span></div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div class="live-badge"><div class="dot dot-g"></div>LIVE DATA</div>
+          <div class="demo-tabs">
+            <button class="dtab active" onclick="switchTab('overview',this)">Overview</button>
+            <button class="dtab" onclick="switchTab('machines',this)">Machines</button>
+            <button class="dtab" onclick="switchTab('alerts',this)">Alerts <span id="alertbadge" style="background:var(--red);color:#fff;border-radius:10px;padding:1px 6px;font-size:9px;margin-left:4px;font-family:var(--font-mono);">2</span></button>
+          </div>
+          <button class="btn-export" style="width:auto;padding:8px 18px;" onclick="exportReport()">
+            <i class="fas fa-download"></i> Export
+          </button>
+        </div>
+      </div>
+
+      <!-- BODY -->
+      <div class="demo-body">
+        <!-- KPI ROW -->
+        <div class="kpi-row">
+          <div class="kpi-card kpi-b1">
+            <div class="kpi-lbl">Production Today</div>
+            <div class="kpi-val" id="k-prod">1,842</div>
+            <div class="kpi-sub">/ 2,000 target &nbsp;<span id="k-pct" style="color:var(--accent);font-weight:700;font-size:11px;">91%</span></div>
+          </div>
+          <div class="kpi-card kpi-b2">
+            <div class="kpi-lbl">Overall OEE</div>
+            <div class="kpi-val" id="k-oee" style="color:var(--green);">87.6%</div>
+            <div class="kpi-sub" style="color:var(--green);">↑ Optimal range</div>
+          </div>
+          <div class="kpi-card kpi-b3">
+            <div class="kpi-lbl">AI Maint. ETA</div>
+            <div class="kpi-val" id="k-rul" style="color:#7b93c4;">386 hrs</div>
+            <div class="kpi-sub" style="color:#7b93c4;">Spindle bearing</div>
+          </div>
+          <div class="kpi-card kpi-b4">
+            <div class="kpi-lbl">Energy Cost</div>
+            <div class="kpi-val">₹<span id="k-energy">12,480</span></div>
+            <div class="kpi-sub" style="color:var(--green);">▼ 4.2% vs yesterday</div>
+          </div>
+          <div class="kpi-card kpi-b5">
+            <div class="kpi-lbl">Downtime Today</div>
+            <div class="kpi-val" id="k-dt">23 <span style="font-size:13px;color:var(--text-tertiary);">min</span></div>
+            <div class="kpi-sub">Target: &lt;30 min/shift</div>
+          </div>
+          <div class="kpi-card kpi-b6">
+            <div class="kpi-lbl">Shift Profit Est.</div>
+            <div class="kpi-val" style="color:var(--green);">₹<span id="k-profit">2.14L</span></div>
+            <div class="kpi-sub">Output × margin</div>
+          </div>
+        </div>
+
+        <!-- OVERVIEW TAB -->
+        <div id="tab-overview">
+          <div class="charts-row">
+            <!-- OEE Chart -->
+            <div class="chart-panel" onclick="openModal('oee')">
+              <div class="chart-lbl">OEE Trend — Last 8 Hours <span class="tag tag-blue" style="pointer-events:none;">Live</span></div>
+              <div style="height:104px;"><canvas id="oeeChart"></canvas></div>
+              <div class="expand-hint"><i class="fas fa-expand-alt"></i> &nbsp;Click to expand</div>
+            </div>
+            <!-- Prod Chart -->
+            <div class="chart-panel" onclick="openModal('prod')">
+              <div class="chart-lbl">Production vs Energy <span style="font-size:10px;color:var(--text-tertiary);">per hour</span></div>
+              <div style="height:104px;"><canvas id="prodChart"></canvas></div>
+              <div class="expand-hint"><i class="fas fa-expand-alt"></i> &nbsp;Click to expand</div>
+            </div>
+            <!-- AI RCA -->
+            <div class="rca-wrap">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div class="kpi-lbl" style="margin-bottom:0;">AI Root Cause Engine</div>
+                <div class="tag tag-blue" style="font-size:9px;">Real-time</div>
+              </div>
+              <div class="rca-block rca-normal" id="rca-sym-box">
+                <div class="rca-lbl">Symptom</div>
+                <div class="rca-main" id="rca-sym"><i class="fas fa-check-circle" style="color:var(--green);"></i>&nbsp;All parameters normal</div>
+              </div>
+              <div class="rca-block" style="background:rgba(255,255,255,0.02);border-color:var(--border);">
+                <div class="rca-lbl">AI Analysis</div>
+                <div id="rca-cause" style="font-size:11.5px;color:var(--text-secondary);line-height:1.6;">No anomalies detected in current cycle.</div>
+              </div>
+              <div class="rca-block rca-ok" id="rca-action-box">
+                <div class="rca-lbl" id="rca-action-lbl" style="color:var(--green);">Recommended Action</div>
+                <div id="rca-action" style="font-size:12px;font-weight:700;color:var(--green);">Continue Normal Production</div>
+              </div>
+              <div class="sensor-grid">
+                <div>
+                  <div class="sens-lbl">Spindle Temp</div>
+                  <div class="sens-val" id="s-temp">42.1°C</div>
+                  <div class="sbar"><div class="sfill" id="b-temp" style="width:42%;background:var(--accent);"></div></div>
+                </div>
+                <div>
+                  <div class="sens-lbl">Vibration Z</div>
+                  <div class="sens-val" id="s-vib">0.03</div>
+                  <div class="sbar"><div class="sfill" id="b-vib" style="width:15%;background:var(--green);"></div></div>
+                </div>
+                <div>
+                  <div class="sens-lbl">Coolant Level</div>
+                  <div class="sens-val" id="s-cool" style="color:var(--green);">9.4%</div>
+                  <div class="sbar"><div class="sfill" id="b-cool" style="width:72%;background:var(--green);"></div></div>
+                </div>
+                <div>
+                  <div class="sens-lbl">Spindle Load</div>
+                  <div class="sens-val" id="s-load">67%</div>
+                  <div class="sbar"><div class="sfill" id="b-load" style="width:67%;background:var(--yellow);"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bottom-row">
+            <div class="alerts-panel">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+                <div class="kpi-lbl" style="margin-bottom:0;">Live Alert Feed</div>
+                <button onclick="clearAlerts()" style="font-size:11px;color:var(--text-tertiary);background:none;border:none;cursor:pointer;font-family:var(--font-body);">Clear Resolved</button>
+              </div>
+              <div id="alert-list"></div>
+            </div>
+            <div class="shift-panel">
+              <div class="kpi-lbl">Shift Performance</div>
+              <div class="shift-grid">
+                <div class="shift-card">
+                  <div class="kpi-lbl">Parts Made</div>
+                  <div class="shift-num" id="sh-parts">1,842</div>
+                </div>
+                <div class="shift-card">
+                  <div class="kpi-lbl">Rejection Rate</div>
+                  <div class="shift-num" style="color:var(--green);">1.2%</div>
+                </div>
+                <div class="shift-card">
+                  <div class="kpi-lbl">Active Machines</div>
+                  <div class="shift-num">4 / 6</div>
+                </div>
+                <div class="shift-card">
+                  <div class="kpi-lbl">Avg Cycle Time</div>
+                  <div class="shift-num">14.2s</div>
+                </div>
+              </div>
+              <div class="profit-box">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <div class="kpi-lbl" style="color:rgba(0,196,140,0.7);margin-bottom:0;">Shift Profit Est.</div>
+                  <div style="font-size:9px;color:var(--green);font-weight:700;letter-spacing:1px;font-family:var(--font-mono);">AUTO-CALC</div>
+                </div>
+                <div class="profit-num">₹ <span id="sh-profit">2,14,000</span></div>
+                <div style="font-size:10px;color:var(--text-tertiary);margin-top:4px;">1,842 parts × ₹116 avg margin</div>
+                <div style="margin-top:10px;height:4px;background:rgba(255,255,255,0.05);border-radius:2px;overflow:hidden;">
+                  <div id="profit-prog" style="width:91%;height:100%;background:var(--green);border-radius:2px;transition:width 1s;"></div>
+                </div>
+              </div>
+              <button class="btn-export" onclick="exportReport()">
+                <i class="fas fa-file-export"></i> Download Shift Report
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- MACHINES TAB -->
+        <div id="tab-machines" style="display:none;">
+          <div class="machine-panel">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+              <div class="kpi-lbl" style="margin-bottom:0;">Machine Fleet — Plant Floor A</div>
+              <div style="display:flex;gap:8px;">
+                <div class="tag tag-green">4 Running</div>
+                <div class="tag tag-yellow">1 Warning</div>
+                <div class="tag tag-red">1 Down</div>
+              </div>
+            </div>
+            <div class="mhead">
+              <div class="mh">Machine</div>
+              <div class="mh">Status</div>
+              <div class="mh">OEE</div>
+              <div class="mh">RPM</div>
+              <div class="mh">Tool Wear</div>
+              <div class="mh">Next Maint.</div>
+            </div>
+            <div id="machine-list"></div>
+          </div>
+        </div>
+
+        <!-- ALERTS TAB -->
+        <div id="tab-alerts" style="display:none;">
+          <div class="alerts-panel" style="margin-bottom:0;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+              <div class="kpi-lbl" style="margin-bottom:0;">Live Alert Log</div>
+              <button onclick="clearAlerts()" style="font-size:11px;color:var(--text-tertiary);background:none;border:none;cursor:pointer;font-family:var(--font-body);">Clear Resolved</button>
+            </div>
+            <div id="alert-list2"></div>
+          </div>
+        </div>
+
+      </div><!-- /demo-body -->
+    </div><!-- /demo-frame -->
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════
+     HOW IT WORKS
+════════════════════════════════════════════ -->
+<section id="how" class="how-section">
+  <div class="sec-inner">
+    <div class="sec-kicker">Process</div>
+    <div class="sec-h2">From raw machine data<br>to <span class="hl">intelligent action</span></div>
+    <div class="sec-lead">AXON's four-layer architecture turns sensor noise into production decisions — automatically, in real time.</div>
+    <div class="steps-grid fade-up">
+      <div class="step">
+        <div class="step-num">01</div>
+        <div class="step-title">Connect</div>
+        <div class="step-desc">Plug AXON Edge into your machines via OPC-UA, MQTT, or Modbus. 200+ native adapters. No PLC replacement required.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <div class="step-title">Ingest</div>
+        <div class="step-desc">Edge AI nodes process raw signals in real time. Vibration, temperature, load, quality — all streamed and timestamped at sub-50ms.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <div class="step-title">Analyze</div>
+        <div class="step-desc">AXON AI runs anomaly detection, failure prediction, and root-cause analysis continuously — 24/7 across every connected machine.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">04</div>
+        <div class="step-title">Act</div>
+        <div class="step-desc">Operators receive actionable alerts, AI-generated maintenance work orders, and production recommendations — with confidence scores.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════
+     INTEGRATIONS
+════════════════════════════════════════════ -->
+<section id="integrations" class="integ-section">
+  <div class="sec-inner">
+    <div class="sec-kicker">Integrations</div>
+    <div class="sec-h2">Works with your<br>existing <span class="hl">ecosystem</span></div>
+    <div class="sec-lead">AXON plugs into what you already have. No rip-and-replace. Deploy in days, not months.</div>
+    <div class="integ-grid fade-up">
+      <div class="integ-pill"><div class="integ-ic" style="background:rgba(26,143,255,0.1);color:var(--accent);"><i class="fas fa-database"></i></div>SAP S/4HANA</div>
+      <div class="integ-pill"><div class="integ-ic" style="background:rgba(245,158,11,0.1);color:var(--yellow);"><i class="fas fa-cog"></i></div>Oracle MES</div>
+      <div class="integ-pill"><div class="integ-ic" style="background:rgba(26,143,255,0.1);color:var(--accent);"><i class="fas fa-industry"></i></div>Siemens SINUMERIK</div>
+      <div class="integ-pill"><div class="integ-ic" style="background:rgba(0,196,140,0.1);color:var(--green);"><i class="fas fa-robot"></i></div>Fanuc CNC</div>
+      <div class="integ-pill"><div class="integ-ic" style="background:rgba(255,255,255,0.07);color:#fff;"><i class="fas fa-network-wired"></i></div>OPC-UA</div>
+      <div class="integ-pill"><div class="integ-ic" style="background:rgba(0,196,140,0.1);color:var(--green);"><i class="fas fa-wifi"></i></div>MQTT Broker</div>
+      <div class="integ-pill"><div class="integ-ic" style="background:rgba(26,143,255,0.1);color:var(--accent);"><i class="fas fa-microchip"></i></div>Modbus RTU/TCP</div>
+      <div class="integ-pill"><div class="integ-ic" style="background:rgba(245,158,11,0.1);color:var(--yellow);"><i class="fas fa-chart-bar"></i></div>Power BI</div>
+      <div class="integ-pill"><div class="integ-ic" style="background:rgba(26,143,255,0.1);color:var(--accent);"><i class="fab fa-microsoft"></i></div>Azure IoT Hub</div>
+      <div class="integ-pill"><div class="integ-ic" style="background:rgba(245,158,11,0.1);color:var(--yellow);"><i class="fab fa-aws"></i></div>AWS IoT Core</div>
+      <div class="integ-pill"><div class="integ-ic" style="background:rgba(26,143,255,0.1);color:var(--accent);"><i class="fas fa-table"></i></div>Mitsubishi M80</div>
+      <div class="integ-pill"><div class="integ-ic" style="background:rgba(0,196,140,0.08);color:var(--green);"><i class="fas fa-plus"></i></div>Custom REST API</div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════
+     TESTIMONIALS
+════════════════════════════════════════════ -->
+<section id="testi" class="testi-section">
+  <div class="sec-inner">
+    <div class="sec-kicker">Customers</div>
+    <div class="sec-h2">Trusted by <span class="hl">manufacturing leaders</span></div>
+    <div class="sec-lead">From auto components to precision engineering — AXON is built for the real factory floor.</div>
+    <div class="testi-grid fade-up">
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <div class="testi-quote">"AXON reduced our unplanned downtime by 43% in the first quarter. The predictive maintenance engine is eerily accurate — we've avoided 3 major spindle failures this year alone."</div>
+        <div class="testi-author">
+          <div class="testi-ava" style="background:rgba(26,143,255,0.12);color:var(--accent);">RK</div>
+          <div>
+            <div class="testi-name">Rajesh Kumar</div>
+            <div class="testi-role">VP Operations · Tier-1 Auto Components, Pune</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <div class="testi-quote">"Compared to every competitor — including European platforms — AXON's UI is the clearest. Our operators actually use it. OEE went from 72% to 89% in 90 days."</div>
+        <div class="testi-author">
+          <div class="testi-ava" style="background:rgba(0,196,140,0.12);color:var(--green);">PS</div>
+          <div>
+            <div class="testi-name">Priya Subramaniam</div>
+            <div class="testi-role">Plant Head · Precision Engineering, Chennai</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <div class="testi-quote">"SAP integration was done in 4 days. Our MES feeds directly into AXON and we finally have a single source of truth for the shop floor. This is what Industry 4.0 should feel like."</div>
+        <div class="testi-author">
+          <div class="testi-ava" style="background:rgba(255,255,255,0.08);color:#fff;">AM</div>
+          <div>
+            <div class="testi-name">Anand Mehta</div>
+            <div class="testi-role">CTO · Advanced Manufacturing, Coimbatore</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .leadership-grid {
+    display: grid;
+    /* Desktop: Strictly 5 columns */
+    grid-template-columns: repeat(5, 1fr); 
+    gap: 16px;
+    margin-top: 40px;
+  }
+
+  .leader-card {
+    background: var(--card);
+    border: 1px solid var(--border-2);
+    border-radius: var(--radius-lg);
+    padding: 24px 16px;
+    text-align: center;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .leader-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--accent);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  }
+
+  .leader-card::before {
+    content: ''; 
+    position: absolute; 
+    top: 0; left: 0; right: 0;
+    height: 2px; 
+    background: linear-gradient(90deg, var(--accent-d), var(--accent));
+  }
+
+  /* Image Container Styling */
+  .leader-ava-ring {
+    width: 90px; 
+    height: 90px; 
+    border-radius: 50%;
+    border: 2px solid var(--border-2); 
+    padding: 3px;
+    background: var(--card); 
+    margin: 0 auto 16px; 
+    position: relative;
+  }
+
+  .leader-ava-inner {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: linear-gradient(145deg, var(--bg-3) 0%, var(--card-2) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden; 
+    position: relative;
+  }
+
+  /* Full-Size Image Fix */
+  .leader-ava-inner img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; 
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+  }
+  
+  .leader-name { font-family: var(--font-head); font-size: 14px; font-weight: 800; color: #fff; margin-bottom: 4px; }
+  .leader-role { font-size: 9px; font-weight: 700; color: var(--accent-h); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+  .leader-desc { font-size: 10.5px; color: var(--text-tertiary); line-height: 1.5; margin-bottom: 12px; }
+
+  .social-row { display: flex; justify-content: center; gap: 8px; }
+  .social-mini { font-size: 12px; color: var(--text-tertiary); transition: color 0.2s; cursor: pointer; }
+  .social-mini:hover { color: var(--accent); }
+
+  /* Responsive Behavior */
+  @media(max-width: 1200px) { .leadership-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media(max-width: 768px) { .leadership-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media(max-width: 480px) { .leadership-grid { grid-template-columns: 1fr; } }
+</style>
+
+<section id="leadership" class="leadership-section">
+  <div class="sec-inner">
+    <div class="sec-kicker">Our Team</div>
+    <div class="sec-h2">Expertise in <span class="hl">Innovation</span></div>
+    
+    <div class="leadership-grid">
+      <div class="leader-card fade-up">
+        <div class="leader-ava-ring">
+          <div class="leader-ava-inner">
+            <img src="https://i.ibb.co/DfgnTMrQ/Whats-App-Image-2026-04-14-at-10-04-37-AM.jpg" alt="K. Dhineshkumar">
+          </div>
+        </div>
+        <div class="leader-name">K. Dhineshkumar</div>
+        <div class="leader-role">Founder & CEO</div>
+        <div class="leader-desc">B.Tech & Diploma in Mechanical Engineering.</div>
+        <div class="social-row">
+          <i class="fab fa-linkedin social-mini"></i>
+          <i class="fas fa-envelope social-mini"></i>
+        </div>
+      </div>
+
+      <div class="leader-card fade-up">
+        <div class="leader-ava-ring">
+          <div class="leader-ava-inner">EX</div>
+        </div>
+        <div class="leader-name">Team Member 2</div>
+        <div class="leader-role">Chief Tech Officer</div>
+        <div class="leader-desc">Edge AI & Cloud Architecture.</div>
+        <div class="social-row"><i class="fab fa-linkedin social-mini"></i></div>
+      </div>
+
+      <div class="leader-card fade-up">
+        <div class="leader-ava-ring">
+          <div class="leader-ava-inner">EX</div>
+        </div>
+        <div class="leader-name">Team Member 3</div>
+        <div class="leader-role">Head of Product</div>
+        <div class="leader-desc">UX & Manufacturing Intelligence.</div>
+        <div class="social-row"><i class="fab fa-linkedin social-mini"></i></div>
+      </div>
+
+      <div class="leader-card fade-up">
+        <div class="leader-ava-ring">
+          <div class="leader-ava-inner">EX</div>
+        </div>
+        <div class="leader-name">Team Member 4</div>
+        <div class="leader-role">AI Architect</div>
+        <div class="leader-desc">Neural Networks & ML.</div>
+        <div class="social-row"><i class="fab fa-linkedin social-mini"></i></div>
+      </div>
+
+      <div class="leader-card fade-up">
+        <div class="leader-ava-ring">
+          <div class="leader-ava-inner">EX</div>
+        </div>
+        <div class="leader-name">Team Member 5</div>
+        <div class="leader-role">Ops Director</div>
+        <div class="leader-desc">Industry 4.0 Deployment.</div>
+        <div class="social-row"><i class="fab fa-linkedin social-mini"></i></div>
+      </div>
+
+      <div class="leader-card fade-up">
+        <div class="leader-ava-ring">
+          <div class="leader-ava-inner">EX</div>
+        </div>
+        <div class="leader-name">Team Member 6</div>
+        <div class="leader-role">Quality Lead</div>
+        <div class="leader-desc">QA & Compliance Standards.</div>
+        <div class="social-row"><i class="fab fa-linkedin social-mini"></i></div>
+      </div>
+
+      <div class="leader-card fade-up">
+        <div class="leader-ava-ring">
+          <div class="leader-ava-inner">EX</div>
+        </div>
+        <div class="leader-name">Team Member 7</div>
+        <div class="leader-role">Automation Eng.</div>
+        <div class="leader-desc">PLC & Sensor Integration.</div>
+        <div class="social-row"><i class="fab fa-linkedin social-mini"></i></div>
+      </div>
+
+      <div class="leader-card fade-up">
+        <div class="leader-ava-ring">
+          <div class="leader-ava-inner">EX</div>
+        </div>
+        <div class="leader-name">Team Member 8</div>
+        <div class="leader-role">Full Stack Dev</div>
+        <div class="leader-desc">Frontend & Dashboard Logic.</div>
+        <div class="social-row"><i class="fab fa-linkedin social-mini"></i></div>
+      </div>
+
+      <div class="leader-card fade-up">
+        <div class="leader-ava-ring">
+          <div class="leader-ava-inner">EX</div>
+        </div>
+        <div class="leader-name">Team Member 9</div>
+        <div class="leader-role">Data Scientist</div>
+        <div class="leader-desc">Big Data & Analytics.</div>
+        <div class="social-row"><i class="fab fa-linkedin social-mini"></i></div>
+      </div>
+
+      <div class="leader-card fade-up">
+        <div class="leader-ava-ring">
+          <div class="leader-ava-inner">EX</div>
+        </div>
+        <div class="leader-name">Team Member 10</div>
+        <div class="leader-role">Security Lead</div>
+        <div class="leader-desc">Network & Cybersecurity.</div>
+        <div class="social-row"><i class="fab fa-linkedin social-mini"></i></div>
+      </div>
+    </div>
+  </div>
+</section>
+      <!-- Info Column -->
+      <div class="ceo-info-col">
+        <div class="ceo-title">Founder &amp; Chief Executive Officer</div>
+        <div class="ceo-full-name">K. Dhineshkumar</div>
+
+        <div class="ceo-credentials">
+          <div class="ceo-cred">
+            <i class="fas fa-graduation-cap"></i>
+            Diploma in Mechanical Engineering
+          </div>
+          <div class="ceo-cred">
+            <i class="fas fa-university"></i>
+            B.Tech in Mechanical Engineering
+          </div>
+          <div class="ceo-cred">
+            <i class="fas fa-map-marker-alt"></i>
+            Tamil Nadu, India
+          </div>
+          <div class="ceo-cred">
+            <i class="fas fa-industry"></i>
+            Manufacturing Technology Specialist
+          </div>
+        </div>
+
+        <div class="ceo-bio">
+          K. Dhineshkumar is the Founder and CEO of AXON, an AI-powered digital manufacturing intelligence platform engineered to transform how factories operate. With a strong foundation in mechanical engineering — from Diploma through B.Tech — he brings deep domain expertise in manufacturing systems, machine behavior, and industrial automation. His firsthand experience on the factory floor became the blueprint for AXON: a platform built not by software engineers alone, but by someone who understands machines, production cycles, and the real cost of downtime. Dhineshkumar's vision is to make AI-driven manufacturing intelligence accessible to every factory in India and beyond.
+        </div>
+
+        <div class="ceo-stats">
+          <div>
+            <div class="ceo-stat-num">5+</div>
+            <div class="ceo-stat-lbl">Years in Manufacturing</div>
+          </div>
+          <div>
+            <div class="ceo-stat-num">200+</div>
+            <div class="ceo-stat-lbl">Machine Protocols</div>
+          </div>
+          <div>
+            <div class="ceo-stat-num">40%</div>
+            <div class="ceo-stat-lbl">Avg. Downtime Reduction</div>
+          </div>
+        </div>
+
+        <div class="ceo-social">
+          <button class="social-btn" title="LinkedIn"><i class="fab fa-linkedin-in"></i></button>
+          <button class="social-btn" title="Twitter/X"><i class="fab fa-x-twitter"></i></button>
+          <button class="social-btn" title="Email"><i class="fas fa-envelope"></i></button>
+          <button class="social-btn" title="Website"><i class="fas fa-globe"></i></button>
+        </div>
+
+        <div class="ceo-divider"></div>
+
+        <div class="exp-blocks">
+          <div class="exp-block">
+            <div class="exp-block-label">Alma Mater</div>
+            <div class="exp-block-val">Diploma — Mechanical Engg.</div>
+            <div class="exp-block-sub">Polytechnic, Tamil Nadu</div>
+          </div>
+          <div class="exp-block">
+            <div class="exp-block-label">Degree</div>
+            <div class="exp-block-val">B.Tech — Mechanical Engg.</div>
+            <div class="exp-block-sub">Engineering College, Tamil Nadu</div>
+          </div>
+          <div class="exp-block">
+            <div class="exp-block-label">Expertise</div>
+            <div class="exp-block-val">Industrial AI &amp; Automation</div>
+            <div class="exp-block-sub">CNC, VMC, Predictive Systems</div>
+          </div>
+          <div class="exp-block">
+            <div class="exp-block-label">Vision</div>
+            <div class="exp-block-val">Industry 4.0 for All</div>
+            <div class="exp-block-sub">Making AI factories accessible</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════
+     CTA
+════════════════════════════════════════════ -->
+<section class="cta-section">
+  <div class="cta-glow"></div>
+  <h2>Ready to build your<br><span style="background:linear-gradient(135deg,var(--accent),var(--accent-h));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">intelligent factory?</span></h2>
+  <p>Deploy AXON in under 48 hours. No hardware replacement. No long contracts.</p>
+  <div class="cta-btns">
+    <button class="btn-cta-primary" onclick="document.getElementById('demo').scrollIntoView({behavior:'smooth'})">
+      <i class="fas fa-play-circle"></i> Try Live Demo
+    </button>
+    <button class="btn-cta-ghost">Schedule a Plant Demo</button>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════
+     FOOTER
+════════════════════════════════════════════ -->
+<div class="footer-main">
+  <div>
+    <div class="footer-brand-name">AXON</div>
+    <div class="footer-tagline">AI Digital Manufacturing Platform — engineered for the modern factory floor by people who understand machines.</div>
+    <div style="font-size:12px;color:var(--text-tertiary);">Founded by K. Dhineshkumar<br>Tamil Nadu, India</div>
+  </div>
+  <div>
+    <div class="footer-col-head">Platform</div>
+    <div class="footer-links">
+      <a href="#">Real-Time Monitoring</a>
+      <a href="#">Predictive Maintenance</a>
+      <a href="#">Production Analytics</a>
+      <a href="#">Anomaly Detection</a>
+      <a href="#">Integrations</a>
+    </div>
+  </div>
+  <div>
+    <div class="footer-col-head">Company</div>
+    <div class="footer-links">
+      <a href="#">About AXON</a>
+      <a href="#" onclick="document.getElementById('leadership').scrollIntoView({behavior:'smooth'});return false;">Leadership</a>
+      <a href="#">Careers</a>
+      <a href="#">Blog</a>
+      <a href="#">Contact Us</a>
+    </div>
+  </div>
+  <div>
+    <div class="footer-col-head">Resources</div>
+    <div class="footer-links">
+      <a href="#">Documentation</a>
+      <a href="#">API Reference</a>
+      <a href="#">Case Studies</a>
+      <a href="#">Security Policy</a>
+      <a href="#">Support</a>
+    </div>
+  </div>
+</div>
+<div class="footer-bottom">
+  <div>© 2025 AXON Technologies. Founded by K. Dhineshkumar. All rights reserved.</div>
+  <div class="footer-bottom-links">
+    <a href="#">Privacy Policy</a>
+    <a href="#">Terms of Service</a>
+    <a href="#">Security</a>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     MODAL
+════════════════════════════════════════════ -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeOutside(event)">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div>
+        <div class="modal-title" id="modal-title"></div>
+        <div class="modal-sub" id="modal-sub"></div>
+      </div>
+      <button class="close-btn" onclick="closeModal()">
+        <i class="fas fa-compress-alt"></i> Close
+      </button>
+    </div>
+    <div style="height:320px;"><canvas id="modalChart"></canvas></div>
+    <div class="modal-stats" id="modal-stats"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════════ -->
+<script>
+/* ── DATA ── */
+const machines = [
+  {id:'CNC-01', name:'CNC Lathe #1',    status:'running', oee:89, rpm:12400, wear:62, maint:'18 hrs'},
+  {id:'CNC-02', name:'CNC Lathe #2',    status:'running', oee:84, rpm:11800, wear:45, maint:'42 hrs'},
+  {id:'VMC-01', name:'VMC Mill #1',     status:'running', oee:91, rpm:9600,  wear:28, maint:'76 hrs'},
+  {id:'VMC-02', name:'VMC Mill #2',     status:'warning', oee:71, rpm:8400,  wear:88, maint:'4 hrs'},
+  {id:'GRND-1', name:'Surface Grinder', status:'running', oee:86, rpm:6200,  wear:33, maint:'55 hrs'},
+  {id:'EDM-01', name:'EDM Machine #1',  status:'down',    oee:0,  rpm:0,     wear:0,  maint:'Repair'},
+];
+let alertsArr = [
+  {type:'crit', icon:'fa-temperature-high', msg:'VMC Mill #2 — Tool wear critical (88%). Replace Tool T07 immediately.',   time:'08:42 AM', machine:'VMC-02'},
+  {type:'warn', icon:'fa-bolt',             msg:'EDM Machine #1 — Power fault detected. Machine halted automatically.',     time:'07:15 AM', machine:'EDM-01'},
+  {type:'warn', icon:'fa-oil-can',          msg:'CNC Lathe #1 — Coolant level below 15%. Refill before next shift.',       time:'06:30 AM', machine:'CNC-01'},
+  {type:'info', icon:'fa-wrench',           msg:'Scheduled maintenance: VMC Mill #2 spindle bearing due in 4 hrs.',        time:'06:00 AM', machine:'VMC-02'},
+  {type:'info', icon:'fa-check-circle',     msg:'CNC Lathe #2 — Tool change T03→T04 completed successfully.',             time:'05:12 AM', machine:'CNC-02'},
+];
+
+let oeeData    = [82,85,84,88,87,90,89,88];
+let prodData   = [210,225,198,240,235,228,242,238];
+let energyData = [1420,1380,1450,1310,1290,1320,1300,1280];
+let chartLabels= ['00:00','01:00','02:00','03:00','04:00','05:00','06:00','07:00'];
+let prodCount  = 1842;
+let activeModal= null, modalChart = null;
+
+/* ── CLOCK ── */
+setInterval(() => {
+  document.getElementById('demo-clock').innerText = new Date().toLocaleTimeString('en-IN');
+}, 1000);
+
+/* ── CHART BASE OPTIONS ── */
+const gridC = 'rgba(255,255,255,0.025)';
+const tickS = { color:'#4a5f7a', font:{ size:9, family:'IBM Plex Mono' } };
+const baseOpts = {
+  responsive: true, maintainAspectRatio: false,
+  animation: { duration:350 },
+  plugins: { legend:{ display:false } },
+  scales: {
+    x: { ticks: tickS, grid:{ color:gridC } },
+    y: { ticks: tickS, grid:{ color:gridC } }
+  }
+};
+
+/* ── HERO CHART ── */
+const heroChart = new Chart(document.getElementById('heroChart').getContext('2d'), {
+  type: 'line',
+  data: { labels:[...chartLabels], datasets:[{
+    data:[...oeeData], borderColor:'#1a8fff',
+    backgroundColor:'rgba(26,143,255,0.07)',
+    borderWidth:1.5, pointRadius:0, fill:true, tension:.45
+  }]},
+  options: { ...baseOpts, scales:{ x:{display:false}, y:{display:false} } }
+});
+
+/* ── OEE CHART ── */
+const oeeChart = new Chart(document.getElementById('oeeChart').getContext('2d'), {
+  type: 'line',
+  data: { labels:[...chartLabels], datasets:[{
+    data:[...oeeData], borderColor:'#1a8fff',
+    backgroundColor:'rgba(26,143,255,0.07)',
+    borderWidth:1.8, pointRadius:2.5, pointBackgroundColor:'#1a8fff',
+    fill:true, tension:.4
+  }]},
+  options: { ...baseOpts, scales:{
+    x: { ticks:tickS, grid:{color:gridC} },
+    y: { min:70, max:100, ticks:{...tickS, callback:v=>v+'%'}, grid:{color:gridC} }
+  }}
+});
+
+/* ── PROD CHART ── */
+const prodChart = new Chart(document.getElementById('prodChart').getContext('2d'), {
+  type: 'bar',
+  data: { labels:[...chartLabels], datasets:[
+    { data:[...prodData], backgroundColor:'rgba(26,143,255,0.4)', borderRadius:3, yAxisID:'y' },
+    { data:[...energyData], type:'line', borderColor:'#f59e0b', backgroundColor:'transparent', borderWidth:1.8, pointRadius:2, tension:.4, yAxisID:'y2' }
+  ]},
+  options: {
+    responsive:true, maintainAspectRatio:false, animation:{duration:350},
+    plugins:{legend:{display:false}},
+    scales:{
+      x: { ticks:tickS, grid:{color:gridC} },
+      y: { ticks:tickS, grid:{color:gridC}, position:'left' },
+      y2:{ ticks:{color:'#f59e0b', font:{size:9,family:'IBM Plex Mono'}, callback:v=>'₹'+v}, grid:{display:false}, position:'right' }
+    }
+  }
+});
+
+/* ── RENDER MACHINES ── */
+function renderMachines() {
+  const c = document.getElementById('machine-list');
+  if (!c) return;
+  c.innerHTML = '';
+  machines.forEach(m => {
+    const stCls  = m.status==='running' ? 'sb-run'  : m.status==='warning' ? 'sb-warn' : 'sb-dn';
+    const dotCls = m.status==='running' ? 'dot-g'   : m.status==='warning' ? 'dot-y'   : 'dot-r';
+    const stLbl  = m.status==='running' ? 'Running' : m.status==='warning' ? 'Warning' : 'Down';
+    const wc     = m.wear>80 ? 'var(--red)' : m.wear>60 ? 'var(--yellow)' : 'var(--green)';
+    const oc     = m.oee>85  ? 'var(--green)' : m.oee>70 ? 'var(--yellow)' : 'var(--red)';
+    const mc     = m.maint==='Repair' || parseInt(m.maint)<10 ? 'var(--red)' : 'var(--text-secondary)';
+    const r = document.createElement('div');
+    r.className = 'mrow';
+    r.innerHTML = `
+      <div>
+        <div style="font-size:13px;font-weight:600;color:#fff;">${m.name}</div>
+        <div style="font-size:10px;color:var(--text-tertiary);margin-top:2px;font-family:var(--font-mono);">${m.id}</div>
+      </div>
+      <div><div class="sbadge ${stCls}"><div class="dot ${dotCls}"></div>${stLbl}</div></div>
+      <div style="font-size:13px;font-weight:700;color:${oc};">${m.oee>0?m.oee+'%':'—'}</div>
+      <div style="font-family:var(--font-mono);font-size:12px;color:var(--text-secondary);">${m.rpm>0?m.rpm.toLocaleString():'—'}</div>
+      <div>${m.wear>0 ?
+        `<div style="font-size:11px;font-weight:700;color:${wc};margin-bottom:4px;">${m.wear}%</div>
+         <div style="height:3px;background:rgba(255,255,255,0.05);border-radius:2px;overflow:hidden;width:80px;">
+           <div style="width:${m.wear}%;height:100%;background:${wc};border-radius:2px;"></div></div>` :
+        '<span style="color:var(--text-tertiary)">—</span>'}</div>
+      <div style="font-size:12px;font-weight:600;color:${mc};">${m.maint}</div>`;
+    c.appendChild(r);
+  });
+}
+renderMachines();
+
+/* ── RENDER ALERTS ── */
+function renderAlerts() {
+  ['alert-list','alert-list2'].forEach(id => {
+    const c = document.getElementById(id);
+    if (!c) return;
+    c.innerHTML = '';
+    alertsArr.forEach(a => {
+      const cls = a.type==='crit' ? 'ai-crit' : a.type==='warn' ? 'ai-warn' : 'ai-info';
+      const r = document.createElement('div');
+      r.className = 'alert-row';
+      r.innerHTML = `
+        <div class="alert-icon ${cls}"><i class="fas ${a.icon}"></i></div>
+        <div class="alert-text"><strong>${a.machine}</strong> · ${a.msg}</div>
+        <div class="alert-time">${a.time}</div>`;
+      c.appendChild(r);
+    });
+  });
+}
+renderAlerts();
+
+function clearAlerts() {
+  alertsArr = alertsArr.slice(3);
+  renderAlerts();
+  document.getElementById('alertbadge').innerText = '0';
+}
+
+/* ── TAB SWITCHING ── */
+function switchTab(t, btn) {
+  document.querySelectorAll('.dtab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-overview').style.display = t==='overview' ? 'block' : 'none';
+  document.getElementById('tab-machines').style.display = t==='machines' ? 'block' : 'none';
+  document.getElementById('tab-alerts').style.display   = t==='alerts'   ? 'block' : 'none';
+  if (t==='machines') renderMachines();
+  if (t==='alerts')   renderAlerts();
+}
+
+/* ── MODAL ── */
+function openModal(type) {
+  activeModal = type;
+  document.getElementById('modal-overlay').classList.add('open');
+  if (modalChart) { modalChart.destroy(); modalChart = null; }
+  const ctx = document.getElementById('modalChart').getContext('2d');
+  const tS = { color:'#4a5f7a', font:{ size:10, family:'IBM Plex Mono' } };
+  const gC = 'rgba(255,255,255,0.03)';
+  if (type==='oee') {
+    document.getElementById('modal-title').innerText = 'OEE Trend — Last 8 Hours';
+    document.getElementById('modal-sub').innerText   = 'Overall Equipment Effectiveness · Auto-updates every 3 seconds';
+    modalChart = new Chart(ctx, {
+      type:'line',
+      data:{ labels:[...chartLabels], datasets:[{
+        label:'OEE %', data:[...oeeData],
+        borderColor:'#1a8fff', backgroundColor:'rgba(26,143,255,0.08)',
+        borderWidth:2.5, pointRadius:4, pointBackgroundColor:'#1a8fff',
+        fill:true, tension:.4
+      }]},
+      options:{ responsive:true, maintainAspectRatio:false, animation:{duration:300},
+        plugins:{legend:{display:false}},
+        scales:{ x:{ticks:tS, grid:{color:gC}}, y:{min:70, max:100, ticks:{...tS, callback:v=>v+'%'}, grid:{color:gC}} }
+      }
+    });
+    refreshModalStats('oee');
+  } else {
+    document.getElementById('modal-title').innerText = 'Production vs Energy Cost';
+    document.getElementById('modal-sub').innerText   = 'Parts produced vs energy spend per hour · Auto-updates every 3 seconds';
+    modalChart = new Chart(ctx, {
+      type:'bar',
+      data:{ labels:[...chartLabels], datasets:[
+        { label:'Parts Produced', data:[...prodData], backgroundColor:'rgba(26,143,255,0.5)', borderRadius:5, yAxisID:'y' },
+        { label:'₹ Energy Cost', data:[...energyData], type:'line', borderColor:'#f59e0b', backgroundColor:'transparent', borderWidth:2.5, pointRadius:4, tension:.4, yAxisID:'y2' }
+      ]},
+      options:{ responsive:true, maintainAspectRatio:false, animation:{duration:300},
+        plugins:{legend:{labels:{color:'#94a3b8', font:{size:10}, boxWidth:10}}},
+        scales:{
+          x:{ticks:tS, grid:{color:gC}},
+          y:{ticks:tS, grid:{color:gC}, position:'left'},
+          y2:{ticks:{...tS, color:'#f59e0b', callback:v=>'₹'+v}, grid:{display:false}, position:'right'}
+        }
+      }
+    });
+    refreshModalStats('prod');
+  }
+}
+function refreshModalStats(t) {
+  const s = document.getElementById('modal-stats');
+  if (t==='oee') {
+    const avg = (oeeData.reduce((a,b)=>a+b,0)/oeeData.length).toFixed(1);
+    const mn = Math.min(...oeeData), mx = Math.max(...oeeData);
+    s.innerHTML = `
+      <div class="mstat"><div class="kpi-lbl">Average OEE</div><div class="mstat-num" style="color:var(--accent);">${avg}%</div></div>
+      <div class="mstat"><div class="kpi-lbl">Peak OEE</div><div class="mstat-num" style="color:var(--green);">${mx}%</div></div>
+      <div class="mstat"><div class="kpi-lbl">Lowest OEE</div><div class="mstat-num" style="color:var(--yellow);">${mn}%</div></div>
+      <div class="mstat"><div class="kpi-lbl">Status</div><div class="mstat-num" style="color:var(--green);">${+avg>=85?'Optimal':'Review'}</div></div>`;
+  } else {
+    const tp = prodData.reduce((a,b)=>a+b,0), te = energyData.reduce((a,b)=>a+b,0);
+    s.innerHTML = `
+      <div class="mstat"><div class="kpi-lbl">Total Parts</div><div class="mstat-num" style="color:var(--accent);">${tp.toLocaleString()}</div></div>
+      <div class="mstat"><div class="kpi-lbl">Total Energy ₹</div><div class="mstat-num" style="color:var(--yellow);">₹${te.toLocaleString()}</div></div>
+      <div class="mstat"><div class="kpi-lbl">Parts per ₹1000</div><div class="mstat-num" style="color:var(--green);">${(tp/te*1000).toFixed(1)}</div></div>
+      <div class="mstat"><div class="kpi-lbl">Peak Hour</div><div class="mstat-num">HR-${prodData.indexOf(Math.max(...prodData))+1}</div></div>`;
+  }
+}
+function closeModal() { document.getElementById('modal-overlay').classList.remove('open'); activeModal = null; }
+function closeOutside(e) { if(e.target===document.getElementById('modal-overlay')) closeModal(); }
+
+/* ── LIVE UPDATE (every 3s) ── */
+function liveUpdate() {
+  const temp = parseFloat((Math.random()*12+38).toFixed(1));
+  const vib  = parseFloat((Math.random()*0.14).toFixed(2));
+  const cool = parseFloat((Math.random()*4+7).toFixed(1));
+  const load = Math.floor(Math.random()*18+60);
+
+  document.getElementById('s-temp').innerText = temp+'°C';
+  document.getElementById('s-vib').innerText  = vib;
+  document.getElementById('s-cool').innerText = cool+'%';
+  document.getElementById('s-load').innerText = load+'%';
+  document.getElementById('b-temp').style.cssText = `width:${Math.min(temp/60*100,100)}%;background:${temp>46?'var(--red)':temp>43?'var(--yellow)':'var(--accent)'};`;
+  document.getElementById('b-vib').style.cssText  = `width:${Math.min(vib/.14*100,100)}%;background:${vib>.08?'var(--yellow)':'var(--green)'};`;
+  document.getElementById('b-cool').style.width   = Math.min(cool/12*100,100)+'%';
+  document.getElementById('b-load').style.width   = load+'%';
+
+  /* RCA */
+  const sBox = document.getElementById('rca-sym-box');
+  const aBox = document.getElementById('rca-action-box');
+  const sym  = document.getElementById('rca-sym');
+  const cause= document.getElementById('rca-cause');
+  const act  = document.getElementById('rca-action');
+  const aLbl = document.getElementById('rca-action-lbl');
+  if (temp>46) {
+    sBox.className='rca-block rca-crit';
+    sym.innerHTML='<i class="fas fa-thermometer-high" style="color:var(--red);"></i>&nbsp;<span style="color:var(--red);font-weight:700;">CRITICAL: Thermal Spike</span>';
+    cause.innerText='Spindle temp exceeded safe limit. Probable cause: coolant nozzle clogged or sensor failure.';
+    aBox.className='rca-block rca-crit'; aLbl.style.color='var(--red)'; act.style.color='var(--red)';
+    act.innerText='STOP MACHINE — Inspect Coolant System Immediately';
+  } else if (vib>.09) {
+    sBox.className='rca-block rca-warn';
+    sym.innerHTML='<i class="fas fa-triangle-exclamation" style="color:var(--yellow);"></i>&nbsp;<span style="color:var(--yellow);font-weight:700;">WARNING: Abnormal Vibration</span>';
+    cause.innerText='Z-axis vibration above threshold. Check tool wear progression or loose fixture clamp.';
+    aBox.className='rca-block rca-warn'; aLbl.style.color='var(--yellow)'; act.style.color='var(--yellow)';
+    act.innerText='Inspect Tool at End of Current Cycle';
+  } else {
+    sBox.className='rca-block rca-normal';
+    sym.innerHTML='<i class="fas fa-check-circle" style="color:var(--green);"></i>&nbsp;<span style="color:var(--text-secondary);">All parameters within normal range</span>';
+    cause.innerText='No anomalies detected. All machine parameters trending normally.';
+    aBox.className='rca-block rca-ok'; aLbl.style.color='var(--green)'; act.style.color='var(--green)';
+    act.innerText='Continue Normal Production';
+  }
+
+  const newOee = parseFloat((85+Math.random()*7).toFixed(1));
+  document.getElementById('k-oee').innerText = newOee+'%';
+  document.getElementById('h-oee').innerText = newOee+'%';
+
+  if (Math.random()>.5 && prodCount<2000) {
+    prodCount += Math.floor(Math.random()*3+1);
+    document.getElementById('k-prod').innerText  = prodCount.toLocaleString();
+    document.getElementById('sh-parts').innerText= prodCount.toLocaleString();
+    document.getElementById('h-units').innerText = prodCount.toLocaleString();
+    const pct = Math.round(prodCount/2000*100);
+    document.getElementById('k-pct').innerText   = pct+'%';
+    const profit = prodCount*116;
+    document.getElementById('k-profit').innerText= (profit/100000).toFixed(2)+'L';
+    document.getElementById('sh-profit').innerText=profit.toLocaleString();
+    document.getElementById('profit-prog').style.width=pct+'%';
+  }
+  document.getElementById('k-energy').innerText = Math.round(12000+Math.random()*1000).toLocaleString();
+
+  /* Chart data */
+  const now = new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+  if (chartLabels.length>=12) { chartLabels.shift(); oeeData.shift(); prodData.shift(); energyData.shift(); }
+  chartLabels.push(now); oeeData.push(newOee);
+  prodData.push(Math.floor(Math.random()*50+210));
+  energyData.push(Math.round(1200+Math.random()*300));
+
+  [oeeChart, heroChart].forEach(ch => {
+    ch.data.labels = [...chartLabels];
+    ch.data.datasets[0].data = [...oeeData];
+    ch.update('none');
+  });
+  prodChart.data.labels = [...chartLabels];
+  prodChart.data.datasets[0].data = [...prodData];
+  prodChart.data.datasets[1].data = [...energyData];
+  prodChart.update('none');
+
+  if (activeModal && modalChart) {
+    modalChart.data.labels = [...chartLabels];
+    if (activeModal==='oee') modalChart.data.datasets[0].data=[...oeeData];
+    else { modalChart.data.datasets[0].data=[...prodData]; modalChart.data.datasets[1].data=[...energyData]; }
+    modalChart.update('none');
+    refreshModalStats(activeModal);
+  }
+
+  machines.forEach(m => {
+    if (m.status==='running') m.oee = Math.max(70, Math.min(95, Math.round(m.oee+(Math.random()*4-2))));
+  });
+}
+setInterval(liveUpdate, 3000);
+liveUpdate();
+
+/* ── EXPORT ── */
+function exportReport() {
+  const now = new Date().toLocaleString('en-IN');
+  const txt = `AXON AI DIGITAL MANUFACTURING PLATFORM
+SHIFT REPORT — Generated: ${now}
+${'═'.repeat(60)}
+FOUNDER & CEO: K. Dhineshkumar (B.Tech Mechanical Engineering)
+${'═'.repeat(60)}
+
+PRODUCTION OVERVIEW
+  Parts Produced   : ${document.getElementById('k-prod').innerText} / 2,000 target
+  Overall OEE      : ${document.getElementById('k-oee').innerText}
+  Rejection Rate   : 1.2%
+  Avg Cycle Time   : 14.2 seconds
+  Downtime Today   : ${document.getElementById('k-dt').innerText}
+
+FINANCIAL SUMMARY
+  Energy Cost      : ₹${document.getElementById('k-energy').innerText}
+  Shift Profit     : ₹${document.getElementById('sh-profit').innerText}
+  Margin Basis     : Parts × ₹116 avg margin
+
+SENSOR STATUS (at report time)
+  Spindle Temp     : ${document.getElementById('s-temp').innerText}
+  Vibration Z-Axis : ${document.getElementById('s-vib').innerText}
+  Coolant Level    : ${document.getElementById('s-cool').innerText}
+  Spindle Load     : ${document.getElementById('s-load').innerText}
+
+AI MAINTENANCE
+  Next Maint. ETA  : ${document.getElementById('k-rul').innerText}
+  RCA Status       : ${document.getElementById('rca-action').innerText}
+
+MACHINE FLEET STATUS
+${machines.map(m=>`  ${m.id.padEnd(8)} | ${m.name.padEnd(22)} | Status: ${m.status.toUpperCase().padEnd(8)} | OEE: ${String(m.oee?m.oee+'%':'—').padEnd(6)} | Wear: ${m.wear?m.wear+'%':'—'} | Maint: ${m.maint}`).join('\n')}
+
+ACTIVE ALERTS
+${alertsArr.map(a=>`  [${a.type.toUpperCase().padEnd(4)}] ${a.machine} | ${a.time} | ${a.msg}`).join('\n')}
+
+${'═'.repeat(60)}
+AXON AI Digital Manufacturing Platform
+Founded by K. Dhineshkumar | B.Tech Mechanical Engineering
+© 2025 AXON Technologies — Confidential Production Data`;
+
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([txt], {type:'text/plain'}));
+  a.download = `AXON_Shift_Report_${new Date().toISOString().slice(0,10)}.txt`;
+  a.click();
+}
+
+/* ── SCROLL ANIMATIONS ── */
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('vis'); });
+}, { threshold: 0.12 });
+document.querySelectorAll('.fade-up').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
